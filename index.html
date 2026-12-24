@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Flyer Generator</title>
+<meta name="claude:search" content="Flyer Generator per JIFU e 1 Million Project: si sceglie una locandina tra lastre 3D che ruotano, si aggiungono foto e nome, si vede l'anteprima con i livelli in profondità e si salva l'immagine pronta per le storie. Scena blu notte illuminata dal colore del rank. Generatore di locandine, flyer maker, poster personalizzato, card celebrativa.">
+<meta name="description" content="Scegli la locandina, aggiungi foto e nome, salvala per le storie.">
+<meta property="og:title" content="Flyer Generator">
+<meta property="og:description" content="Scegli la locandina, aggiungi foto e nome, salvala per le storie.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flyer-generator-1mp.vercel.app/">
+<meta property="og:image" content="https://flyer-generator-1mp.vercel.app/anteprima.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@800&family=Mulish:wght@500;700;800&family=Open+Sans:wght@700&family=Playfair+Display:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1630;--deep:#060d20;--panel:#132551;--line:#36508f;--ink:#fff;--soft:#b9c4dd;--lume:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Mulish,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;min-height:100dvh;display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);gap:0 3vw;padding:0 0 0 clamp(20px,6vw,96px);overflow:clip;isolation:isolate}
+/* la luce della sala prende il colore del rank */
+#room{position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b1630 0 72%,#060d20 100%)}
+#room i{position:absolute;left:calc(50% + 200px);transform:translateX(-50%);top:-12%;width:min(1000px,150%);height:112%;filter:blur(38px);opacity:.42;mix-blend-mode:screen}
+#room i::before{content:"";position:absolute;inset:0;clip-path:polygon(44% 0,56% 0,92% 88%,8% 88%);background:linear-gradient(var(--lume),transparent 90%);transition:background .6s}
+#room i::after{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:16%;border-radius:50%;background:var(--lume);opacity:.45}
+.side{align-self:center;padding:28px 0;display:grid;gap:24px;z-index:2}
+.side p.soft{color:var(--soft);max-width:34ch}
+</style></head><body>
+<div id="app"><div id="room"><i></i></div>
+<style>
+#choose h1{font-size:clamp(42px,5vw,68px)}
+#ranks{display:grid;justify-items:start;gap:2px;margin-left:-12px}
+#ranks button{border:0;background:none;padding:6px 12px;font:400 27px/1.25 Anton,Impact,sans-serif;color:#7f8fb8;text-align:left;transition:color .25s,transform .35s;min-height:46px}
+#ranks button:hover{color:#fff}#ranks button[aria-pressed=true]{color:var(--lume);transform:translateX(12px)}
+.go{border:0;background:var(--lume);color:#0a1020;font-weight:800;font-size:18px;min-height:58px;padding:0 30px;border-radius:4px;transition:background .5s;justify-self:start}
+.go:active{transform:translateY(2px)}
+</style>
+<section class="side" id="choose"><div><h1>Flyer Generator</h1><p class="soft" style="margin-top:14px">Che traguardo festeggi? Scegli la locandina, poi aggiungi foto e nome.</p></div><div id="ranks" role="group" aria-label="Locandine"></div><button class="go" id="start" type="button">Crea la tua</button></section>
+<style>
+#make h2{font-size:clamp(36px,4vw,54px);color:var(--lume)}
+form{display:grid;gap:20px}
+.link{border:0;background:none;padding:8px 0;min-height:44px;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:5px;justify-self:start}.link:hover{color:#fff}
+#pick{width:100%;min-height:76px;display:flex;align-items:center;gap:16px;text-align:left;border:2px dashed var(--line);border-radius:4px;background:#13255199;padding:10px 16px;font-weight:800}
+#pick:hover{border-color:var(--lume)}#pick.has{border-style:solid}
+#pick canvas{width:52px;height:52px;border-radius:3px;background:var(--panel);flex:none}
+#pick small{display:block;font-weight:500;color:var(--soft);font-size:14px;line-height:1.35}
+label{font-weight:800;display:block;margin-bottom:6px}
+#name{width:100%;height:56px;border:0;border-bottom:3px solid var(--line);border-radius:4px 4px 0 0;background:var(--panel);font-weight:700;font-size:18px;padding:0 16px}
+#name:focus{border-color:var(--lume);outline:0}#name::placeholder{color:#8fa0c8}
+.zoom{display:flex;align-items:center;gap:14px}.zoom label{margin:0;flex:none;font-size:15px}.zoom input{flex:1;height:44px;accent-color:var(--lume);margin:0}.zoom .link{font-size:15px;padding:0}
+#save{width:100%}
+#msg{font-weight:700;min-height:24px;color:var(--lume)}
+#make small.priv{font-size:14px;color:var(--soft)}
+</style>
+<section class="side" id="make" hidden><div><button class="link" id="back" type="button">Altre locandine</button><h2 id="title"></h2></div>
+<form id="f" novalidate><input id="file" type="file" accept="image/*" hidden>
+<button id="pick" type="button"><canvas id="mini" width="104" height="104"></canvas><span><span id="pickT">Scegli la tua foto</span><small id="pickS">Meglio un primo piano con testa e spalle intere</small></span></button>
+<div class="zoom" id="zoomBox" hidden><label for="zoom">Grandezza</label><input id="zoom" type="range" min="1" max="4" step="0.01" value="1"><button class="link" id="reset" type="button">Centra</button></div>
+<div><label for="name">Nome e cognome</label><input id="name" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" placeholder="Es. Giulia Rossi"></div>
+<div><button class="go" id="save">Salva la locandina</button><p id="msg" role="status" style="margin-top:10px"></p><small class="priv">La foto resta sul tuo dispositivo.</small></div>
+</form></section>
+<style>
+#stage{position:relative;min-height:320px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#scene,.slab,.slab>*{position:absolute}
+#scene{inset:0}.box{position:absolute;inset:0;perspective:1300px;pointer-events:none}
+.slab{width:360px;height:640px;left:calc(50% - 180px);top:calc(50% - 320px);pointer-events:auto;transform-style:preserve-3d;will-change:transform;cursor:pointer}
+.slab>*{pointer-events:none}
+.back,.pl,.name,.glare,.fog,#hit{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pl{left:0;top:0;width:100%;height:100%;display:block}
+.name{left:0;width:100%;display:block}
+.e{background:linear-gradient(var(--m),var(--d) 22%,var(--m) 40%,#fff8 47%,var(--m) 55%,var(--d) 82%,var(--m))}
+.e.l,.e.r{width:18px;height:100%;top:0}.e.l{left:-9px;transform:translateZ(-9px) rotateY(-90deg)}.e.r{right:-9px;transform:translateZ(-9px) rotateY(90deg)}
+.e.t,.e.b{height:18px;width:100%;left:0;background:linear-gradient(90deg,var(--m),var(--d) 30%,#fff8 50%,var(--d) 70%,var(--m))}.e.t{top:-9px;transform:translateZ(-9px) rotateX(90deg)}.e.b{bottom:-9px;transform:translateZ(-9px) rotateX(-90deg)}
+.back{inset:0;transform:translateZ(-18px) rotateY(180deg);background:linear-gradient(135deg,var(--d),#0b1630 45%,var(--d));display:grid;place-items:center;text-align:center;font:400 54px/1.1 Anton,Impact,sans-serif;color:var(--m);border:10px solid var(--d)}
+.glare{inset:0;transform:translateZ(1px);background:linear-gradient(105deg,transparent 42%,#ffffff40 49%,#ffffff14 53%,transparent 60%) 50% 0/320% 100%}
+.fog{inset:0;background:#081024}
+.ref{left:0;top:calc(100% + 6px);width:100%;height:170px;overflow:hidden;opacity:.3;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+.ref img{position:absolute;left:0;top:0;width:100%;height:640px;transform:scaleY(-1)}
+#hit{left:0;top:0;border:0;background:none;padding:0;pointer-events:auto;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 8px #000}
+#hit.on{cursor:grab;touch-action:none}#hit.on:active{cursor:grabbing}#hit.on span{display:none}
+#hit span{background:#060d20c9;padding:9px 16px;border-radius:4px}
+#scene{isolation:isolate}
+#sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wait{position:absolute;left:50%;bottom:5%;translate:-50% 0;width:min(340px,86%);background:#060d20f2;border-radius:4px;padding:14px 18px;text-align:center;font-weight:700;z-index:3}
+#wait i{display:block;height:5px;background:var(--line);margin-top:10px;overflow:hidden}#wait u{display:block;height:100%;width:0;background:var(--lume);transition:width .2s}
+dialog{border:0;border-radius:6px;background:var(--panel);color:var(--ink);padding:18px;max-width:400px;width:calc(100% - 24px);text-align:center}dialog::backdrop{background:#030814e0}
+dialog img{height:60vh;max-width:100%;object-fit:contain;margin:12px 0;-webkit-touch-callout:default}
+@media(max-width:820px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(250px,1fr) auto;padding:0 18px;height:100dvh;min-height:590px}
+#room i{left:50%}
+.side{display:contents}#choose>*,#make>*,#stage{grid-column:1}
+#choose>div:first-child{grid-row:1;padding-top:16px;z-index:2}#choose h1{font-size:36px}#choose p.soft{margin-top:4px!important;font-size:15px;max-width:none}
+#stage{grid-row:2;margin:0 -18px;min-height:0}
+#ranks{grid-row:3;grid-template-columns:1fr 1fr;justify-items:stretch;margin:0 0 66px;gap:0 8px;z-index:2}
+#ranks button{font-size:20px;padding:3px 4px;min-height:42px;text-align:center}#ranks button[aria-pressed=true]{transform:none}
+#ranks button:last-child:nth-child(odd){grid-column:1/-1}
+#start{grid-row:3;align-self:end;justify-self:stretch;margin-bottom:14px;z-index:2;min-height:54px}
+#make>div:first-child{grid-row:1;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;padding-top:8px;z-index:2}#make h2{font-size:26px;white-space:nowrap}#back{font-size:15px}
+form{grid-row:3;gap:10px;padding-bottom:12px;z-index:2}
+#pick{min-height:60px;padding:6px 12px}#pick canvas{width:44px;height:44px}
+form label[for=name]{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}#name{height:50px}#save{min-height:54px}
+#msg{min-height:0;margin-top:6px!important;font-size:15px}#make small.priv{font-size:13px;display:block;text-align:center;margin-top:6px}
+}
+</style>
+<div id="stage"><div id="scene"></div><canvas id="sparks"></canvas><div id="wait" role="status" hidden><span></span><i><u></u></i></div></div>
+</div>
+<dialog id="dlg"><strong>La tua locandina è pronta</strong><img id="out" alt="La tua locandina"><p>Tieni premuto sull'immagine e scegli “Salva”. Dal computer: tasto destro, “Salva immagine”.</p><p style="margin-top:12px"><button class="link" id="close" type="button">Chiudi</button></p></dialog>
+<script>
+{
+// Locandine disponibili: per aggiungerne una basta una nuova riga. Misure in pixel prese dal design Canva.
+const RANK={w:1080,h:1920,cx:540,cy:671.5,r:308.5,base:1090,size:78.4,maxW:900,font:'"Playfair Display"',box:[230,310,620,690]};
+const LIST=[
+{...RANK,id:'ultimate-marketer',name:'Ultimate Marketer',bg:'ultimate-marketer.webp',lume:'#ff7a33',edge:'#7a2a0a',base:1578,size:92,maxW:980,box:[150,480,780,960],cut:{fg:'ultimate-marketer-davanti.webp',glow:'#ff9d3a',sil:'ultimate-marketer-sagoma.png',top:484,end:1400,mid:900}},
+{id:'first-win',name:'First Win',bg:'first-win.webp',lume:'#54d69a',edge:'#8a6420',w:1080,h:1920,cx:540,cy:682,r:260,base:1198,size:61.4,maxW:920,font:'"Open Sans"',dark:'#0d4a33',light:'#2b7a59'},
+{...RANK,id:'executive',name:'Executive',bg:'executive.webp',lume:'#eda06c',edge:'#7a3f1f',cut:{fg:'executive-davanti.webp',glow:'#ff9a5a'}},
+{...RANK,id:'silver-executive',name:'Silver Executive',bg:'silver-executive.webp',lume:'#cdd6ea',edge:'#5b6377',cut:{fg:'silver-executive-davanti.webp',glow:'#dfe8ff'}},
+{...RANK,id:'gold-executive',name:'Gold Executive',bg:'gold-executive.webp',lume:'#f2c14e',edge:'#7a5412',cut:{fg:'gold-executive-davanti.webp',glow:'#ffc94d'}},
+{...RANK,id:'rise-general-ticket',name:'Rise General Ticket',bg:'rise-general-ticket.webp',lume:'#6cb2ff',edge:'#1d4a86',base:1185,size:84.3,weight:800,font:'"Montserrat"',maxW:940,box:[180,220,720,840],cut:{fg:'rise-general-ticket-davanti.webp',glow:'#a9d2ff',dark:'#071224',sil:'rise-general-ticket-sagoma.png',top:225,end:1050,mid:640}},
+{...RANK,id:'rise-vip-ticket',name:'Rise VIP Ticket',bg:'rise-vip-ticket.webp',lume:'#ffdc85',edge:'#8a6018',base:1077,size:84.3,weight:800,font:'"Montserrat"',maxW:940,box:[210,180,660,780],cut:{fg:'rise-vip-ticket-davanti.webp',glow:'#ffe3a0',dark:'#0a0e18',sil:'rise-vip-ticket-sagoma.png',top:184,end:944,mid:570}},
+];
+let T=LIST[0];
+const N=LIST.length,$=i=>document.getElementById(i),stage=$('stage'),scene=$('scene'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p?.append(e);return e};
+let photo,cut=null,src='',S,s,dl=null,job=0;
+const fresh=()=>{S={photo:{z:1,x:0,y:0},cut:{z:1,x:0,y:0}};s=S[T.cut?'cut':'photo']};fresh();
+const inClaude=!!window.claude?.use;
+if(inClaude)claude.use('downloads').then(d=>dl=d).catch(()=>{});
+const base=T=>2*T.r/Math.min(photo.width,photo.height);
+function clamp(){if(T.cut){s.x=Math.min(420,Math.max(-420,s.x));s.y=Math.min(420,Math.max(-420,s.y));return}const k=base(T)*s.z,mx=Math.max(0,photo.width*k/2-T.r),my=Math.max(0,photo.height*k/2-T.r);s.x=Math.min(mx,Math.max(-mx,s.x));s.y=Math.min(my,Math.max(-my,s.y))}
+const layer=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+let SIL;// sagoma.png: la forma scura che la foto deve coprire
+// Trova grandezza e posizione con cui la persona copre meglio la sagoma, con la testa in cima.
+function fitCut(o,K){const top=Math.round((K.cut.top||322)/8),end=Math.round((K.cut.end||1008)/8);
+  const q=160/Math.max(o.width,o.height),w=Math.max(1,Math.round(o.width*q)),h=Math.max(1,Math.round(o.height*q)),t=layer(w,h),g=t.getContext('2d');g.drawImage(o,0,0,w,h);
+  const a=g.getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&a[((y|0)*w+(x|0))*4+3]>128;
+  let cx=0,m=0;for(let y=0;y<h*.22;y++)for(let x=0;x<w;x++)if(on(x,y)){cx+=x;m++}cx=m?cx/m+.5:w/2;
+  const z=layer(135,240).getContext('2d');z.drawImage(K.sil,0,0,135,240);const M=z.getImageData(0,0,135,240).data;let best=-1e9,B;
+  for(let f=.35;f<5;f*=1.06)for(let d=-14;d<=14;d+=2){let v=-3*Math.abs(d);
+    for(let y=top;y<end;y+=2)for(let x=1;x<134;x+=2){const p=on(cx+(x-67.5-d)/f,(y-top)/f),S=M[(y*135+x)*4+3]>128;v+=p?S?1:-.7:S?-1.4:0}
+    if(v>best){best=v;B={f,d}}}
+  return{s:B.f*8*q,x:(67.5+B.d)*8-cx*B.f*8,y:top*8}}
+// ---- disegno: gli stessi livelli servono all'anteprima 3D (separati) e al file finale (uniti)
+function person(c,T,s,flat){
+  if(!cut||!photo)return;// senza foto lo spazio resta vuoto
+  const F=(cut.fits??={})[T.id]??=fitCut(cut.c,T),m=T.cut.mid||620,k=F.s*s.z,x=540-(540-F.x)*s.z+s.x,y=m-(m-F.y)*s.z+s.y,w=cut.c.width*k,h=cut.c.height*k;
+  const fire=T.fire&&flames(T,x,y,w,h);
+  c.save();if(flat)c.globalCompositeOperation='lighter';if(fire)c.drawImage(fire,0,0);c.shadowColor=T.cut.glow;c.shadowOffsetX=4000;
+  for(const [b,a] of [[70,.55],[26,.6],[7,.75]]){c.shadowBlur=b;c.globalAlpha=a;c.drawImage(cut.c,x-4000,y,w,h)}
+  c.restore();c.imageSmoothingQuality='high';c.drawImage(cut.c,x,y,w,h);
+}
+// Le fiamme sono disegnate attorno a una sagoma: riga per riga vengono spostate sul contorno della persona vera.
+const edges=(d,W,H)=>{const L=[],R=[];for(let y=0;y<H;y++){let a=-1,b=-1;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>110){if(a<0)a=x;b=x}L.push(a);R.push(b)}return{L,R,top:L.findIndex(v=>v>=0)}};
+function flames(T,x,y,w,h){
+  const q=8,W=T.w/q,H=T.h/q,rd=f=>{const t=layer(W,H),g=t.getContext('2d',{willReadFrequently:true});f(g);return edges(g.getImageData(0,0,W,H).data,W,H)};
+  const A=T.rim??=rd(g=>g.drawImage(T.sil,0,0,W,H)),B=rd(g=>g.drawImage(cut.c,x/q,y/q,w/q,h/q)),y0=T.cut.top||322;if(B.top<0)return null;
+  const dy=B.top-Math.round(y0/q),n=Math.ceil(1030/q),mid=(B.L[B.top]+B.R[B.top])/2,sl=[],sr=[];
+  for(let i=0;i<n;i++){const j=i+dy,on=A.L[i]>=0&&j>=0&&j<H&&B.L[j]>=0;sl.push(on?B.L[j]-A.L[i]:i<A.top?mid-W/2:sl[i-1]||0);sr.push(on?B.R[j]-A.R[i]:i<A.top?mid-W/2:sr[i-1]||0)}
+  const soft=a=>a.map((_,i)=>{let v=0,t=0;for(let j=-7;j<=7;j++){const z=a[Math.min(n-1,Math.max(0,i+j))],p=8-Math.abs(j);v+=z*p;t+=p}return v/t}),l=soft(sl),r=soft(sr);
+  const o=layer(T.w,T.h),g=o.getContext('2d'),at=(a,v)=>{const i=Math.min(n-2,v|0);return(a[i]+(a[i+1]-a[i])*(v-i))*q},D=dy*q;
+  for(let v=300;v<1020;v+=2){const u=v/q,a=at(l,u),b=at(r,u);g.drawImage(T.fire,0,v,540,2,a,v+D,540,2);g.drawImage(T.fire,540,v,540,2,540+b,v+D,540,2)}
+  return o}
+function round(c,T,s,pad){
+  c.save();c.beginPath();c.arc(T.cx,T.cy,T.r+pad,0,7);c.clip();c.fillStyle=T.dark;c.fillRect(0,0,T.w,T.h);
+  if(photo){const k=base(T)*s.z,w=photo.width*k,h=photo.height*k;c.imageSmoothingQuality='high';c.drawImage(photo,T.cx-w/2+s.x,T.cy-h/2+s.y,w,h)}
+  else{const g=c.createRadialGradient(T.cx,T.cy,0,T.cx,T.cy,T.r+pad);g.addColorStop(0,T.light);g.addColorStop(1,T.dark);c.fillStyle=g;c.globalAlpha=.7;c.fillRect(0,0,T.w,T.h)}
+  c.restore();
+}
+function lettering(c,T,name,top){
+  const n=(name.trim().replace(/\s+/g,' ')||'Nome Cognome').toLocaleUpperCase('it');
+  let z=T.size;const F=()=>c.font=`${T.weight||700} ${z}px ${T.font},serif`;F();const w=c.measureText(n).width;if(w>T.maxW){z*=T.maxW/w;F()}
+  c.fillStyle='#fff';c.textAlign='center';c.fillText(n,T.cx,T.base-(T.size-z)*.357-top);
+}
+function flyer(){const v=layer(T.w,T.h),c=v.getContext('2d');c.drawImage(T.img,0,0,T.w,T.h);
+  if(T.cut){person(c,T,s,true);c.drawImage(T.front,0,0,T.w,T.h)}else round(c,T,s,0);
+  lettering(c,T,$('name').value,0);return v}
+// Toglie dai bordi il colore del vecchio sfondo, prendendo quello della persona lì accanto.
+function blur(a,w,h,r){const t=new Float32Array(a.length),k=1/(2*r+1),X=Math.max,N=Math.min;
+  for(let y=0;y<h;y++){let v=0;const o=y*w;for(let x=-r;x<=r;x++)v+=a[o+X(0,N(w-1,x))];for(let x=0;x<w;x++){t[o+x]=v*k;v+=a[o+N(w-1,x+r+1)]-a[o+X(0,x-r)]}}
+  for(let x=0;x<w;x++){let v=0;for(let y=-r;y<=r;y++)v+=t[X(0,N(h-1,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=v*k;v+=t[N(h-1,y+r+1)*w+x]-t[X(0,y-r)*w+x]}}return a}
+function cleanEdges(p,w,h){const n=w*h,r=Math.max(3,Math.round(Math.max(w,h)/180)),W=new Float32Array(n);for(let i=0;i<n;i++)W[i]=p[i*4+3]>245?1:0;
+  const D=blur(blur(W.slice(),w,h,r),w,h,r);
+  for(let j=0;j<3;j++){const v=new Float32Array(n);for(let i=0;i<n;i++)v[i]=p[i*4+j]*W[i];blur(blur(v,w,h,r),w,h,r);
+    for(let i=0;i<n;i++){const a=p[i*4+3];if(a>0&&a<=245&&D[i]>.004){const k=Math.min(1,(1-a/255)*1.6);p[i*4+j]=p[i*4+j]*(1-k)+v[i]/D[i]*k}}}}
+// Ritaglio della persona: tutto avviene nel browser, la foto non viene inviata.
+const wait=(t,q)=>{$('wait').hidden=!t;if(t){$('wait').firstChild.textContent=t;$('wait').querySelector('u').style.width=q+'%'}};
+let got={},engine,busy=false;
+const prog=()=>busy&&wait('Preparo il ritaglio. La prima volta ci vuole un po’.',Math.min(95,((got.a||0)+(got.b||0))/254e3));
+async function bytes(u,k){const r=await fetch(u);if(!r.ok)throw Error(u);const R=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await R.read();if(done)break;P.push(value);got[k]=n+=value.length;prog()}const o=new Uint8Array(n);let i=0;for(const p of P){o.set(p,i);i+=p.length}return o}
+const loadEngine=()=>engine??=(async()=>{
+  const lib=new Promise((ok,no)=>{const e=document.createElement('script');e.src='ort.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+  const [w,m]=await Promise.all([bytes('ort.wasm','a'),bytes('ritaglio.onnx','b'),lib]);
+  ort.env.wasm.numThreads=1;ort.env.wasm.wasmBinary=w.buffer;ort.env.wasm.wasmPaths={mjs:new URL('ort-glue.js',document.baseURI).href};
+  return ort.InferenceSession.create(m,{executionProviders:['wasm']})})().catch(e=>{engine=null;throw e});
+async function makeCut(){
+  if(!photo||cut||busy)return;const me=job,P=photo;busy=true;$('msg').textContent='';prog();
+  try{
+    const W=P.width,H=P.height,raw=P.getContext('2d').getImageData(0,0,W,H);let A;
+    if(P.alpha)A=P.alpha;
+    else{
+      const ses=await loadEngine();wait('Sto ritagliando la tua foto…',97);await new Promise(r=>setTimeout(r,60));
+      const k=Math.min(512/Math.min(W,H),800/Math.max(W,H)),w=Math.max(32,Math.round(W*k/32)*32),h=Math.max(32,Math.round(H*k/32)*32),t=layer(w,h),g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(P,0,0,w,h);
+      const d=g.getImageData(0,0,w,h),n=w*h,f=new Float32Array(3*n);for(let i=0;i<n;i++)for(let j=0;j<3;j++)f[j*n+i]=d.data[i*4+j]/127.5-1;
+      const y=(await ses.run({input:new ort.Tensor('float32',f,[1,3,h,w])})).output.data;
+      for(let i=0;i<n;i++){d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=0;d.data[i*4+3]=255*Math.min(1,Math.max(0,(y[i]-.12)/.82))}
+      g.putImageData(d,0,0);const u=layer(W,H),G=u.getContext('2d');G.imageSmoothingQuality='high';G.drawImage(t,0,0,W,H);A=G.getImageData(0,0,W,H).data;
+    }
+    if(me===job){
+      for(let i=3;i<raw.data.length;i+=4)raw.data[i]=A[i];
+      if(!P.alpha)cleanEdges(raw.data,W,H);
+      // ingombro della persona
+      const L=new Int32Array(H).fill(W),R=new Int32Array(H).fill(-1);let area=0,x0=W,x1=0,y0=H,y1=0;
+      for(let y=0;y<H;y++){let c=0;for(let x=0;x<W;x++)if(raw.data[(y*W+x)*4+3]>128){c++;if(x<L[y])L[y]=x;R[y]=x}area+=c;if(c>W*.02){x0=Math.min(x0,L[y]);x1=Math.max(x1,R[y]);y0=Math.min(y0,y);y1=y}}
+      if(area<W*H*.03)throw Error('nessuna persona');
+      const all=layer(W,H);all.getContext('2d').putImageData(raw,0,0);const w=x1-x0+1,h=y1-y0+1,o=layer(w,h);o.getContext('2d').drawImage(all,-x0,-y0);
+      cut={c:o};
+    }
+  }catch(e){console.error(e);if(me===job)$('msg').textContent=/persona/.test(e.message)?'Non riconosco una persona in questa foto. Prova con un primo piano più nitido.':/ritaglio/.test(e.message)?'Da questo link serve una foto già senza sfondo (PNG trasparente): puoi prepararla con Canva o, su iPhone, tenendo premuto sulla persona nell’app Foto.':'Non sono riuscito a ritagliare la foto. Controlla la connessione e riprova.'}
+  busy=false;wait();if(me!==job&&T.cut)return makeCut();draw();
+}
+// ---- lastre 3D: ogni livello della locandina ha la sua profondità
+const P3=1300,deep=(e,z)=>e.style.transform=`translateZ(${z}px) scale(${(P3-z)/P3})`;
+const hit=el('button');hit.id='hit';hit.type='button';hit.setAttribute('aria-label','Scegli o sposta la foto');el('span','',hit).textContent='Tocca per la foto';
+const slabs=LIST.map((t,i)=>{
+  const b=el('div','slab',el('div','box',scene)),o={b,t};b.style.setProperty('--m',t.lume);b.style.setProperty('--d',t.edge);
+  o.ref=el('div','ref',b);for(const k of 'lrtb')el('i','e '+k,b);el('div','back',b).textContent='1 Million Project';
+  o.face=el('div','pl',b);o.face.style.background='#060d20';deep(o.face,t.cut?0:-17);
+  o.who=el('canvas','pl',b);o.who.width=t.w;o.who.height=t.h;deep(o.who,t.cut?26:-13);
+  o.top=el('div','pl',b);deep(o.top,t.cut?50:0);
+  o.name=el('canvas','name',b);o.name.width=t.w;o.name.height=140;o.name.style.top=(t.base-100)/t.h*100+'%';o.name.style.transformOrigin='50% '+(320-(t.base-100)/t.h*640)+'px';deep(o.name,t.cut?78:40);
+  o.lay=[[o.face,t.cut?0:-17],[o.who,t.cut?26:-13],[o.top,t.cut?50:0],[o.name,t.cut?78:40]];o.glare=el('div','glare',b);deep(o.glare,t.cut?52:1);o.lay.push([o.glare,t.cut?52:1]);o.fog=el('div','fog',b);deep(o.fog,80);
+  const r=el('button','',$('ranks'));r.type='button';r.textContent=t.name;r.onclick=()=>go(i);o.btn=r;
+  b.onclick=()=>{if(moved||mode)return;if(i===act)location.hash=t.id;else go(i)};
+  return o});
+function drawSlab(o){const t=o.t;if(!t.img)return;const st=S[t.cut?'cut':'photo'];let c=o.who.getContext('2d');c.clearRect(0,0,t.w,t.h);
+  t.cut?person(c,t,st,false):round(c,t,st,34);
+  c=o.name.getContext('2d');c.clearRect(0,0,t.w,140);c.save();c.shadowColor='#000a';c.shadowBlur=14;lettering(c,t,$('name').value,t.base-100);c.restore()}
+let later;const draw=()=>{drawSlab(slabs[act]);clearTimeout(later);later=setTimeout(()=>slabs.forEach((o,i)=>i!==act&&drawSlab(o)),220)};
+// ---- movimento
+let act=0,mode=false,moved=false,pos=0,to=0,zoomIn=0,size=.8,tx=0,ty=0,mx=0,my=0,spin=0,arrive=1;
+function paintRoom(){document.documentElement.style.setProperty('--lume',LIST[act].lume);slabs.forEach((o,i)=>o.btn.setAttribute('aria-pressed',i===act))}
+function go(i){let d=((i-to)%N+N)%N;if(d>N/2)d-=N;to+=d;act=((Math.round(to)%N)+N)%N;if(calm)pos=to;paintRoom()}
+let last=0,wasShut=1;
+const b0=(o,z)=>{if(o.z!==z)o.b.parentNode.style.zIndex=o.z=z};
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||.016);last=now;const e=r=>calm?1:1-Math.exp(-dt*r);
+  pos+=(to-pos)*e(6);zoomIn+=((mode?1:0)-zoomIn)*e(6);spin*=1-e(2.6);if(Math.abs(spin)<.2)spin=0;arrive+=(1-arrive)*e(5);
+  const W=stage.clientWidth,H=stage.clientHeight,phone=innerWidth<=820,fit=Math.min(H*(phone?.84:.7)/640,W*(phone?.56:.44)/360),big=Math.min(H*(phone?.93:.86)/640,W*.8/360);
+  size+=((mode?big:fit)-size)*e(9);const idle=calm||hold?0:1;
+  tx+=((hold?0:mx)-tx)*e(7);ty+=((hold?0:my)-ty)*e(7);
+  const swayY=idle*Math.sin(now/1700)*(phone?9:4),swayX=idle*Math.cos(now/2300)*2,R=360*size*(phone?1.02:1.12);
+  // mentre la lastra gira i livelli si chiudono, poi si riaprono
+  const near0=Math.min(1,Math.abs(spin)/45,(360-Math.abs(spin))/45),shut=spin?1-near0*.94:1;
+  if(shut!==wasShut){wasShut=shut;for(const [e,z] of slabs[act].lay)deep(e,z<0?z:z*shut)}
+  slabs.forEach((o,i)=>{
+    let d=((i-pos)%N+N)%N;if(d>N/2)d-=N;const a=d*Math.PI*2/N,near=Math.max(0,1-Math.abs(d)),off=mode&&i!==act?zoomIn:!mode&&i!==act?zoomIn:0;
+    const x=Math.sin(a)*R*(1+off*.5),z=(Math.cos(a)-1)*R*.85-off*500,ry=-Math.sin(a)*(phone?16:40)+near*(tx*15+swayY)+(i===act?spin:0),rx=near*(-ty*9+swayX);
+    o.b.style.transform=`translate3d(${x}px,${phone?0:-14}px,${z}px) scale3d(${size},${size},${size}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    b0(o,Math.round(Math.cos(a)*50)+60);
+    o.fog.style.opacity=Math.min(.82,Math.abs(Math.sin(a/2))*.8);o.fog.style.visibility=near>.98?'hidden':'visible';
+    o.b.style.opacity=off>.02?1-off:'';o.b.style.visibility=off>.97?'hidden':'visible';
+    if(near>.02)o.glare.style.backgroundPosition=50-(ry)*3.2+'% 0';
+    if(i===act&&o.t.cut&&arrive<1){const q=26-(1-arrive)*420;o.who.style.transform=arrive>.995?(arrive=1,`translateZ(26px) scale(${(P3-26)/P3})`):`translateZ(${q}px) scale(${(P3-26)/P3})`;o.who.style.opacity=Math.min(1,arrive*1.4)}
+  });
+  sparks(dt,W,H);if(!calm||pos!==to)requestAnimationFrame(frame);else setTimeout(()=>requestAnimationFrame(frame),60);
+}
+// scintille del colore del rank
+const sp=$('sparks'),sg=sp.getContext('2d'),bits=[];
+const spark=(x,y,v,b)=>bits.push({x,y,vx:(Math.random()-.5)*v,vy:-Math.random()*v*(b?.9:.35)-12,l:1,d:b?.7+Math.random()*.5:.16+Math.random()*.12,r:.7+Math.random()*(b?2.4:1.5),b});
+const burst=n=>{if(!calm)for(let i=0;i<n;i++)spark(stage.clientWidth*(.35+Math.random()*.3),stage.clientHeight*(.35+Math.random()*.4),720,true)};
+function sparks(dt,W,H){if(calm)return;if(sp.width!==W||sp.height!==H){sp.width=W;sp.height=H}
+  if(bits.length<34&&Math.random()<.3)spark(W*(.12+Math.random()*.76),H*(.75+Math.random()*.25),46,false);
+  sg.clearRect(0,0,W,H);sg.fillStyle=LIST[act].lume;
+  for(let i=bits.length;i--;){const p=bits[i];p.l-=p.d*dt;if(p.l<=0||p.y<-10){bits.splice(i,1);continue}if(p.b){p.vy+=620*dt;p.vx*=.985}else p.vx+=(Math.random()-.5)*30*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;sg.globalAlpha=Math.min(1,p.l*(p.b?1.4:.8));sg.fillRect(p.x,p.y,p.r,p.r*(p.b?2.6:1.6))}
+  sg.globalAlpha=1}
+// ---- puntatore: inclina la lastra, trascina il carosello
+let hold=false,from=null;
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(e.pointerType==='mouse'){mx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));my=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1))}
+  if(from&&!mode){const d=e.clientX-from.x;if(Math.abs(d)>6)moved=true;if(moved){to=from.to-d/(360*size*1.1);if(e.pointerType!=='mouse')pos=to}}});
+stage.addEventListener('pointerleave',()=>{mx=my=0});
+stage.addEventListener('pointerdown',e=>{moved=false;if(!mode)from={x:e.clientX,to}});
+const drop=()=>{if(!from)return;const w=from;from=null;if(moved){const d=to-w.to;to=w.to+(Math.abs(d)>.14?Math.sign(d)*Math.max(1,Math.round(Math.abs(d))):0);act=((Math.round(to)%N)+N)%N;paintRoom()}};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+addEventListener('keydown',e=>{if(mode||e.target.matches('input'))return;const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();go(((act+d)%N+N)%N);if(document.activeElement.parentNode===$('ranks'))slabs[act].btn.focus()}});
+// ---- passaggi: scegli, poi componi
+$('start').onclick=()=>location.hash=LIST[act].id;
+$('back').onclick=()=>location.hash='';
+function route(){const i=LIST.findIndex(t=>'#'+t.id===location.hash);mode=i>=0;$('choose').hidden=mode;$('make').hidden=!mode;$('msg').textContent='';
+  if(mode){if(i!==act)go(i);const t=T=LIST[i];$('title').textContent=t.name;s=S[t.cut?'cut':'photo'];$('zoom').min=t.cut?.5:1;$('zoom').value=s.z;
+    const [x,y,w,h]=t.box||[t.cx-t.r,t.cy-t.r,2*t.r,2*t.r];Object.assign(hit.style,{left:x/t.w*100+'%',top:y/t.h*100+'%',width:w/t.w*100+'%',height:h/t.h*100+'%',borderRadius:t.box?'0':'50%'});hit.style.transformOrigin=`${180-x/3}px ${320-y/3}px`;deep(hit,82);slabs[i].b.append(hit);
+    if(photo)clamp();draw();if(t.cut){loadEngine().catch(()=>{});if(photo&&!cut)makeCut().then(land)}
+  }else{hit.remove();draw()}
+  scrollTo(0,0)}
+addEventListener('hashchange',route);
+const land=()=>{if(cut&&T.cut){arrive=calm?.99:0;burst(70)}};
+// ---- foto
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function setPhoto(u){
+  const i=await loadImg(u),k=Math.min(1,1800/Math.max(i.naturalWidth,i.naturalHeight)),t=layer(Math.round(i.naturalWidth*k),Math.round(i.naturalHeight*k));
+  const g=t.getContext('2d');g.drawImage(i,0,0,t.width,t.height);const a=g.getImageData(0,0,t.width,t.height).data;let z=0;for(let q=3;q<a.length;q+=4)z+=a[q]<10;if(z>a.length/4*.1)t.alpha=a;
+  g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);
+  photo=t;cut=null;job++;src=t.toDataURL('image/jpeg',.9);fresh();$('zoom').value=1;
+  const m=Math.min(t.width,t.height);$('mini').getContext('2d').drawImage(t,(t.width-m)/2,Math.max(0,(t.height-m)*.2),m,m,0,0,104,104);
+  $('zoomBox').hidden=false;$('pick').classList.add('has');$('pickT').textContent='Cambia foto';$('pickS').textContent=m<500?'Foto piccola: potrebbe risultare sgranata':'Trascinala sulla locandina per spostarla';hit.classList.add('on');draw();
+  if(T.cut)await makeCut().then(land);else burst(50);
+}
+async function take(f){if(!f)return;const u=URL.createObjectURL(f);$('msg').textContent='';try{await setPhoto(u)}catch{$('msg').textContent='Non riesco ad aprire questa foto. Prova con un file JPG o PNG.'}URL.revokeObjectURL(u)}
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){if(!mode)location.hash=LIST[act].id;setTimeout(()=>take(f))}});
+function zoom(v){const o=s.z;s.z=Math.min(4,Math.max(T.cut?.5:1,v));s.x*=s.z/o;s.y*=s.z/o;clamp();$('zoom').value=s.z;draw()}
+$('zoom').oninput=e=>photo&&zoom(+e.target.value);
+$('reset').onclick=()=>{Object.assign(s,{z:1,x:0,y:0});$('zoom').value=1;draw()};
+$('name').oninput=()=>{draw();try{localStorage.setItem('flyer-nome',$('name').value)}catch{}};
+hit.onclick=()=>photo||$('file').click();
+const F=new Map;
+hit.onpointerdown=e=>{if(photo){hold=true;hit.setPointerCapture(e.pointerId);F.set(e.pointerId,[e.clientX,e.clientY])}};
+hit.onpointermove=e=>{const a=F.get(e.pointerId);if(!a)return;const q=T.w/(360*size),o=[...F].find(([i])=>i!==e.pointerId)?.[1];
+  if(o){const d=p=>Math.hypot(p[0]-o[0],p[1]-o[1])||1;zoom(s.z*d([e.clientX,e.clientY])/d(a))}
+  const m=F.size;s.x+=(e.clientX-a[0])*q/m;s.y+=(e.clientY-a[1])*q/m;F.set(e.pointerId,[e.clientX,e.clientY]);clamp();draw()};
+hit.onpointerup=hit.onpointercancel=e=>{F.delete(e.pointerId);if(!F.size)hold=false};
+hit.addEventListener('wheel',e=>{if(photo){e.preventDefault();zoom(s.z*(e.deltaY<0?1.06:.94))}},{passive:false});
+hit.onkeydown=e=>{const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(d&&photo){e.preventDefault();s.x+=d[0];s.y+=d[1];clamp();draw()}};
+// ---- salva
+let shown;const show=b=>{if(shown)URL.revokeObjectURL(shown);$('out').src=shown=URL.createObjectURL(b);$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('f').onsubmit=async e=>{e.preventDefault();const m=$('msg');
+  if(!T.img)return m.textContent='Lo sfondo non è ancora pronto. Attendi un momento o ricarica la pagina.';
+  if(!photo){$('pick').focus();return m.textContent='Manca la foto: sceglila per continuare.'}
+  if(T.cut&&!cut)return busy?m.textContent='Attendi un momento: sto ancora ritagliando la foto.':makeCut().then(land);
+  if(!$('name').value.trim()){$('name').focus();return m.textContent='Scrivi nome e cognome per continuare.'}
+  m.textContent='';if(!calm)spin=-360;burst(150);
+  const b=await new Promise(r=>flyer().toBlob(r,'image/png')),fn=T.id+'-'+$('name').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'.png';
+  if(inClaude){if(!dl)return show(b);try{await dl.save({filename:fn,data:b})}catch{show(b)}return}
+  const f=new File([b],fn,{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')show(b)}return}
+  const a=el('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);m.textContent='Locandina salvata nei download.'};
+{const g=$('mini').getContext('2d');g.fillStyle='#7f93c9';g.beginPath();g.arc(52,40,18,0,7);g.fill();g.beginPath();g.ellipse(52,96,34,30,0,0,7);g.fill()}
+// ---- avvio
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({name:$('name').value,src,S}));
+const start=async d=>{try{$('name').value=d?.name||localStorage.getItem('flyer-nome')||''}catch{}await ready;paintRoom();route();if(d?.src){await setPhoto(d.src);if(d.S){S=d.S;s=S[T.cut?'cut':'photo'];$('zoom').value=s.z;draw()}}};
+const getImg=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>loadImg(URL.createObjectURL(b))),sil=getImg('sagoma.png');sil.catch(()=>{});
+const put=(o,box,i)=>{i.className='pl';i.alt='';i.draggable=false;box.append(i)};
+const ready=Promise.all(slabs.map(async o=>{const t=o.t;try{
+  if(t.cut){const [i,f,m,b,w]=await Promise.all([getImg(t.bg),getImg(t.cut.fg),t.cut.sil?getImg(t.cut.sil):sil,getImg(t.id+'-fondo.webp'),t.cut.sil?null:getImg(t.id+'-fiamme.webp')]);t.fire=w;t.sil=m;t.front=f;t.img=i;put(o,o.face,b);put(o,o.top,f)}
+  else{const i=t.img=await getImg(t.bg),h=layer(t.w,t.h),g=h.getContext('2d');g.drawImage(i,0,0,t.w,t.h);g.globalCompositeOperation='destination-out';g.beginPath();g.arc(t.cx,t.cy,t.r,0,7);g.fill();put(o,o.top,h)}
+  const r=el('img','',o.ref);r.alt='';r.src=t.img.src;drawSlab(o)}catch{$('msg').textContent='Una locandina non si è caricata. Ricarica la pagina.'}}));
+paintRoom();requestAnimationFrame(frame);
+for(const f of['700 60px "Open Sans"','700 60px "Playfair Display"','800 60px "Montserrat"'])document.fonts.load(f,'AÀaž').then(()=>slabs.forEach(drawSlab));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
