@@ -188,7 +188,10 @@ function cleanEdges(p,w,h){const n=w*h,r=Math.max(3,Math.round(Math.max(w,h)/180
 const wait=(t,q)=>{$('wait').hidden=!t;if(t){$('wait').firstChild.textContent=t;$('wait').querySelector('u').style.width=q+'%'}};
 let got={},engine,busy=false;
 const prog=()=>busy&&wait('Preparo il ritaglio. La prima volta ci vuole un po’.',Math.min(95,((got.a||0)+(got.b||0))/254e3));
-async function bytes(u,k){const r=await fetch(u);if(!r.ok)throw Error(u);const R=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await R.read();if(done)break;P.push(value);got[k]=n+=value.length;prog()}const o=new Uint8Array(n);let i=0;for(const p of P){o.set(p,i);i+=p.length}return o}
+const again=async(f,n=3)=>{for(;;)try{return await f()}catch(e){if(!--n)throw e;await new Promise(r=>setTimeout(r,900))}};
+const quick=(p,ms,c)=>{let t;return Promise.race([p,new Promise((_,no)=>t=setTimeout(()=>{c?.abort();no(Error('rete ferma'))},ms))]).finally(()=>clearTimeout(t))};
+const bytes=(u,k)=>again(()=>grab(u,k));
+async function grab(u,k){const A=new AbortController,r=await quick(fetch(u,{signal:A.signal}),20000,A);if(!r.ok)throw Error(u);const R=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await quick(R.read(),20000,A);if(done)break;P.push(value);got[k]=n+=value.length;prog()}const o=new Uint8Array(n);let i=0;for(const p of P){o.set(p,i);i+=p.length}return o}
 const loadEngine=()=>engine??=(async()=>{
   const lib=new Promise((ok,no)=>{const e=document.createElement('script');e.src='ort.js';e.onload=ok;e.onerror=no;document.head.append(e)});
   const [w,m]=await Promise.all([bytes('ort.wasm','a'),bytes('ritaglio.onnx','b'),lib]);
@@ -237,7 +240,7 @@ const slabs=LIST.map((t,i)=>{
 function drawSlab(o){const t=o.t;if(!t.img)return;const st=S[t.cut?'cut':'photo'];let c=o.who.getContext('2d');c.clearRect(0,0,t.w,t.h);
   t.cut?person(c,t,st,false):round(c,t,st,34);
   c=o.name.getContext('2d');c.clearRect(0,0,t.w,140);c.save();c.shadowColor='#000a';c.shadowBlur=14;lettering(c,t,$('name').value,t.base-100);c.restore()}
-let later;const draw=()=>{drawSlab(slabs[act]);clearTimeout(later);later=setTimeout(()=>slabs.forEach((o,i)=>i!==act&&drawSlab(o)),220)};
+let later;const draw=()=>{drawSlab(slabs[act]);clearTimeout(later);if(!mode)later=setTimeout(()=>slabs.forEach((o,i)=>i!==act&&drawSlab(o)),220)};
 // ---- movimento
 let act=0,mode=false,moved=false,pos=0,to=0,zoomIn=0,size=.8,tx=0,ty=0,mx=0,my=0,spin=0,arrive=1;
 function paintRoom(){document.documentElement.style.setProperty('--lume',LIST[act].lume);slabs.forEach((o,i)=>o.btn.setAttribute('aria-pressed',i===act))}
@@ -306,7 +309,7 @@ async function setPhoto(u){
   $('zoomBox').hidden=false;$('pick').classList.add('has');$('pickT').textContent='Cambia foto';$('pickS').textContent=m<500?'Foto piccola: potrebbe risultare sgranata':'Trascinala sulla locandina per spostarla';hit.classList.add('on');draw();
   if(T.cut)await makeCut().then(land);else burst(50);
 }
-async function take(f){if(!f)return;const u=URL.createObjectURL(f);$('msg').textContent='';try{await setPhoto(u)}catch{$('msg').textContent='Non riesco ad aprire questa foto. Prova con un file JPG o PNG.'}URL.revokeObjectURL(u)}
+async function take(f){if(!f)return;const u=URL.createObjectURL(f);$('msg').textContent='';try{await setPhoto(u)}catch{$('msg').textContent=/hei[cf]/i.test(f.type+f.name)?'Questa foto è in formato HEIC e qui non si apre. Fai uno screenshot della foto e carica quello.':'Non riesco ad aprire questa foto. Prova con un file JPG o PNG.'}URL.revokeObjectURL(u)}
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){if(!mode)location.hash=LIST[act].id;setTimeout(()=>take(f))}});
@@ -336,12 +339,13 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg');
   if(inClaude){if(!dl)return show(b);try{await dl.save({filename:fn,data:b})}catch{show(b)}return}
   const f=new File([b],fn,{type:'image/png'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')show(b)}return}
+  if(matchMedia('(pointer:coarse)').matches)return show(b);
   const a=el('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);m.textContent='Locandina salvata nei download.'};
 {const g=$('mini').getContext('2d');g.fillStyle='#7f93c9';g.beginPath();g.arc(52,40,18,0,7);g.fill();g.beginPath();g.ellipse(52,96,34,30,0,0,7);g.fill()}
 // ---- avvio
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({name:$('name').value,src,S}));
 const start=async d=>{try{$('name').value=d?.name||localStorage.getItem('flyer-nome')||''}catch{}await ready;paintRoom();route();if(d?.src){await setPhoto(d.src);if(d.S){S=d.S;s=S[T.cut?'cut':'photo'];$('zoom').value=s.z;draw()}}};
-const getImg=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>loadImg(URL.createObjectURL(b))),sil=getImg('sagoma.png');sil.catch(()=>{});
+const getImg=u=>again(()=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>loadImg(URL.createObjectURL(b)))),sil=getImg('sagoma.png');sil.catch(()=>{});
 const put=(o,box,i)=>{i.className='pl';i.alt='';i.draggable=false;box.append(i)};
 const ready=Promise.all(slabs.map(async o=>{const t=o.t;try{
   if(t.cut){const [i,f,m,b,w]=await Promise.all([getImg(t.bg),getImg(t.cut.fg),t.cut.sil?getImg(t.cut.sil):sil,getImg(t.id+'-fondo.webp'),t.cut.sil?null:getImg(t.id+'-fiamme.webp')]);t.fire=w;t.sil=m;t.front=f;t.img=i;put(o,o.face,b);put(o,o.top,f)}
