@@ -114,7 +114,7 @@ form label[for=name]{position:absolute;clip-path:inset(50%);height:1px;overflow:
 const RANK={w:1080,h:1920,cx:540,cy:671.5,r:308.5,base:1090,size:78.4,maxW:900,font:'"Playfair Display"',box:[230,310,620,690]};
 const LIST=[
 {...RANK,id:'ultimate-marketer',name:'Ultimate Marketer',bg:'ultimate-marketer.webp',lume:'#ff7a33',edge:'#7a2a0a',base:1578,size:92,maxW:980,box:[150,480,780,960],cut:{fg:'ultimate-marketer-davanti.webp',glow:'#ff9d3a',sil:'ultimate-marketer-sagoma.png',top:484,end:1400,mid:900}},
-{id:'first-win',name:'First Win',bg:'first-win.webp',lume:'#54d69a',edge:'#8a6420',w:1080,h:1920,cx:540,cy:682,r:260,base:1198,size:61.4,maxW:920,font:'"Open Sans"',dark:'#0d4a33',light:'#2b7a59'},
+{...RANK,id:'first-win',name:'First Win',bg:'first-win.webp',lume:'#54d69a',edge:'#8a6420',base:1585,size:64,weight:800,font:'"Montserrat"',maxW:900,cut:{fg:'first-win-davanti.webp',glow:'#f6d57a',sil:'sagoma.png'}},
 {...RANK,id:'executive',name:'Executive',bg:'executive.webp',lume:'#eda06c',edge:'#7a3f1f',cut:{fg:'executive-davanti.webp',glow:'#ff9a5a'}},
 {...RANK,id:'silver-executive',name:'Silver Executive',bg:'silver-executive.webp',lume:'#cdd6ea',edge:'#5b6377',cut:{fg:'silver-executive-davanti.webp',glow:'#dfe8ff'}},
 {...RANK,id:'gold-executive',name:'Gold Executive',bg:'gold-executive.webp',lume:'#f2c14e',edge:'#7a5412',cut:{fg:'gold-executive-davanti.webp',glow:'#ffc94d'}},
@@ -225,7 +225,7 @@ const P3=1300,deep=(e,z)=>e.style.transform=`translateZ(${z}px) scale(${(P3-z)/P
 const hit=el('button');hit.id='hit';hit.type='button';hit.setAttribute('aria-label','Scegli o sposta la foto');el('span','',hit).textContent='Tocca per la foto';
 const slabs=LIST.map((t,i)=>{
   const b=el('div','slab',el('div','box',scene)),o={b,t};b.style.setProperty('--m',t.lume);b.style.setProperty('--d',t.edge);
-  o.ref=el('div','ref',b);for(const k of 'lrtb')el('i','e '+k,b);el('div','back',b).textContent='1 Million Project';
+  o.ref=el('div','ref',b);for(const k of 'lrtb')el('i','e '+k,b);el('div','back',b).textContent='JIFU';
   o.face=el('div','pl',b);o.face.style.background='#060d20';deep(o.face,t.cut?0:-17);
   o.who=el('canvas','pl',b);o.who.width=t.w;o.who.height=t.h;deep(o.who,t.cut?26:-13);
   o.top=el('div','pl',b);deep(o.top,t.cut?50:0);
